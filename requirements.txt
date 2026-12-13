@@ -1,0 +1,8 @@
+requests
+pandas
+matplotlib
+statsmodels
+sqlalchemy
+psycopg2-binary
+jupyterlab
+python-dotenv
