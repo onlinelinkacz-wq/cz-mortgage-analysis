@@ -1,10 +1,10 @@
 -- Volume year by year
 WITH yearly AS (
     SELECT
-        EXTRACT(YEAR FROM month)::int AS year,      --------------?
+        EXTRACT(YEAR FROM month)::int AS year,
         COUNT(*)                      AS months,
         SUM(volume_mln) / 1000        AS volume_bln
-    FROM monthly                                           -------?
+    FROM monthly
     GROUP BY 1
 )
 SELECT
@@ -28,7 +28,7 @@ WITH peak AS (
 bottom AS (
     SELECT month, volume_mln
     FROM monthly
-    WHERE month > (SELECT month FROM peak) --------?
+    WHERE month > (SELECT month FROM peak)
     ORDER BY volume_mln
     LIMIT 1
 )
@@ -54,7 +54,7 @@ WHERE month BETWEEN '2022-01-01' AND '2023-12-01'
 ORDER BY month;
 
 -- 12 month peak
-WITH rolling AS (                               ---------------?
+WITH rolling AS (
     SELECT
         month,
         SUM(volume_mln) OVER (
@@ -64,7 +64,7 @@ WITH rolling AS (                               ---------------?
         ROW_NUMBER() OVER (ORDER BY month) AS row_num
     FROM monthly
 ),
-old_peak AS (                                ---------------?
+old_peak AS (
     SELECT month, volume_12m_bln
     FROM rolling
     WHERE row_num >= 12 AND month <= '2022-12-01'
@@ -78,7 +78,7 @@ SELECT
     ROUND(rolling.volume_12m_bln, 1)  AS recovery_bln
 FROM rolling
 CROSS JOIN old_peak
-WHERE rolling.month > old_peak.month          ----------------?
+WHERE rolling.month > old_peak.month
   AND rolling.volume_12m_bln > old_peak.volume_12m_bln
 ORDER BY rolling.month
 LIMIT 1;
